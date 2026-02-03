@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyControl - Sistema Multi-PAC4200</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="logo_energy.png">
+</head>
+<body>
+    <div class="container">
+        <!-- Header com Logo -->
+        <header>
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo">
+                        <img src="logo_energy.png" alt="EnergyControl Logo" class="logo-image">
+                        <div class="logo-glow"></div>
+                    </div>
+                    
+                    <div class="brand">
+                        <h1 class="brand-name">EnergyControl</h1>
+                        <p class="brand-tagline">Sistema Multi-PAC4200 | Monitoramento Inteligente de Energia</p>
+                    </div>
+                </div>
+                
+                <div class="header-stats">
+                    <div class="header-stat">
+                        <div class="header-stat-value" id="header-total-devices">0</div>
+                        <div class="header-stat-label">Dispositivos</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-value" id="header-total-consumption">0 kW</div>
+                        <div class="header-stat-label">Consumo Atual</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-value" id="header-uptime">100%</div>
+                        <div class="header-stat-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-wave"></div>
+        </header>
+
+        <div class="top-bar">
+            <div class="stats-summary">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-devices">0</div>
+                    <div class="stat-label">Dispositivos Ativos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="active-devices">0</div>
+                    <div class="stat-label">Monitorando</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="total-consumption-summary">0.00 kW</div>
+                    <div class="stat-label">Potência Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="update-frequency">15s</div>
+                    <div class="stat-label">Atualização</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="energy-today">0 kWh</div>
+                    <div class="stat-label">Hoje</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-success" id="add-device-btn">
+                    <i class="fas fa-plus-circle"></i> Novo PAC
+                </button>
+                <button class="btn-primary" id="start-all-btn">
+                    <i class="fas fa-play-circle"></i> Iniciar Todos
+                </button>
+                <button class="btn-warning" id="stop-all-btn">
+                    <i class="fas fa-pause-circle"></i> Pausar
+                </button>
+                <button class="btn-danger" id="clear-all-btn">
+                    <i class="fas fa-trash-alt"></i> Limpar
+                </button>
+            </div>
+        </div>
+
+        <div class="devices-grid" id="devices-container">
+            <!-- Os dispositivos serão inseridos aqui via JavaScript -->
+        </div>
+
+        <div class="total-consumption">
+            <div class="total-header">
+                <h2 class="total-title"><i class="fas fa-chart-pie"></i> Consumo Total Acumulado</h2>
+                <div class="timestamp" id="total-timestamp">--:--:--</div>
+            </div>
+            <div class="total-value" id="total-accumulated">0.00 <span class="device-unit">kWh</span></div>
+            <p style="text-align: center; color: var(--gray); margin-bottom: 20px; font-size: 1.1rem;">
+                Soma do consumo acumulado de todos os dispositivos nos últimos 30 minutos
+            </p>
+            
+            <div class="total-breakdown" id="consumption-breakdown">
+                <!-- A divisão por dispositivo será inserida aqui -->
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-logo">
+                <img src="logo_energy.png" alt="EnergyControl" class="footer-logo-image">
+                <span class="footer-brand">EnergyControl</span>
+            </div>
+            <p>Sistema EnergyControl | Monitoramento em tempo real | Atualizações a cada 15 segundos</p>
+            <p style="margin-top: 10px; color: var(--gray); font-size: 0.85rem;">
+                © 2024 EnergyControl. Todos os direitos reservados. | 
+                <a href="#" style="color: var(--accent); text-decoration: none;">Política de Privacidade</a> | 
+                <a href="#" style="color: var(--accent); text-decoration: none;">Termos de Uso</a>
+            </p>
+            <p style="margin-top: 15px; color: var(--gray); font-size: 0.8rem;">
+                <i class="fas fa-info-circle"></i> Clique em qualquer dispositivo para ver detalhes individuais
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal de cadastro de dispositivo -->
+    <div class="modal-overlay" id="add-device-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-plus-circle"></i> Adicionar Novo PAC4200</h3>
+                <button class="modal-close" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="device-form">
+                    <div class="form-group">
+                        <label class="form-label" for="device-name">Nome do Dispositivo *</label>
+                        <input type="text" id="device-name" class="form-input" placeholder="Ex: PAC4200 - Sala de Máquinas" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="device-id">ID do Dispositivo *</label>
+                            <input type="text" id="device-id" class="form-input" placeholder="Ex: PAC4200-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="device-location">Localização *</label>
+                            <input type="text" id="device-location" class="form-input" placeholder="Ex: Setor A" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="device-description">Descrição</label>
+                        <textarea id="device-description" class="form-input" rows="3" placeholder="Descrição do dispositivo e sua finalidade..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="device-color">Cor do Card</label>
+                            <select id="device-color" class="form-input">
+                                <option value="card-1">Azul Profissional</option>
+                                <option value="card-2">Ciano</option>
+                                <option value="card-3">Verde</option>
+                                <option value="card-4">Laranja</option>
+                                <option value="card-5">Roxo</option>
+                                <option value="card-6">Índigo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="device-max-power">Potência Máxima (kW)</label>
+                            <input type="number" id="device-max-power" class="form-input" value="50" step="0.1" min="1" max="1000">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-warning" id="cancel-btn">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn-success" id="save-device-btn">
+                    <i class="fas fa-save"></i> Salvar Dispositivo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de detalhes do dispositivo -->
+    <div class="device-detail-overlay" id="device-detail-modal">
+        <div class="device-detail-modal">
+            <div class="device-detail-header">
+                <h2 id="detail-device-name">Dispositivo</h2>
+                <button class="modal-close" id="close-detail-btn">&times;</button>
+            </div>
+            <div class="device-detail-body">
+                <!-- Conteúdo do modal de detalhes será inserido via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+logo
